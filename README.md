@@ -35,7 +35,7 @@ python scripts/build_workbook.py
 
 ## Data to download
 
-Source: Global Burden of Disease Collaborative Network. Global Burden of Disease Study 2021 (GBD 2021) Results. Seattle, United States: Institute for Health Metrics and Evaluation (IHME), 2022. Use the GBD 2021 version of the Results Tool (https://vizhub.healthdata.org/gbd-results/; free registration). Save each download in `01_raw/` under the name below.
+Source: Global Burden of Disease Collaborative Network. Global Burden of Disease Study 2021 (GBD 2021) Results. Seattle, United States: Institute for Health Metrics and Evaluation (IHME), 2022. Use the archived GBD 2021 Results Tool (https://gbd2021.healthdata.org/gbd-results/; free registration). The default tool at vizhub.healthdata.org now serves a later GBD round. Save each download in `01_raw/` under the name below.
 
 Causes, for D1, D2 and D4: Oral disorders; Caries of deciduous teeth; Caries of permanent teeth; Periodontal diseases; Edentulism; Other oral disorders.
 GCC locations: Saudi Arabia, United Arab Emirates, Kuwait, Qatar, Oman, Bahrain.
