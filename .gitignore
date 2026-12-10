@@ -1,0 +1,6 @@
+01_raw/
+02_clean/
+04_outputs/
+05_segmented/
+__pycache__/
+.Rhistory
