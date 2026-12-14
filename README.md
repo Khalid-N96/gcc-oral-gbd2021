@@ -55,7 +55,7 @@ GBD 2021 does not estimate incidence for other oral disorders, so D1 has 52,992 
 
 - **EAPC:** ln(ASR) regressed on year, 1990–2021; EAPC = 100 × (exp(β) − 1) with 95% CI.
 - **Segmented regression:** R package `segmented`; ln(ASR) on year, weighted by 1/(SE/ASR)², with SE = (upper − lower)/(2 × 1.96); 0 to 5 breakpoints, lowest BIC, at least three observed years per segment; APC by segment and AAPC with 95% CI. DALYs equal YLDs for these causes and are not modelled separately.
-- **Pooled GCC rates:** age-specific counts and populations summed across the six countries and standardised to the GBD world standard population, whose weights are recovered by non-negative least squares from GBD's own age-standardised rates (median relative error 0.15%, maximum 1.6%). Point estimates only.
+- **Pooled GCC rates:** age-specific counts and populations summed across the six countries and standardised to the published GBD 2021 world population age standard (under-5 groups combined). Applied to each country, the weights reproduce GBD's own age-standardised rates to within 0.001% for permanent caries, periodontal diseases and edentulism, 0.4% for all oral disorders and 2.3% for deciduous caries. Point estimates only.
 - **Decomposition:** three-factor Das Gupta (population size, age structure, age-specific rates).
 - **SDI:** LOESS (span 0.5) of ASR on SDI across 204 countries in 1990, 2019 and 2021; observed-to-expected ratios; Spearman correlation in 2021.
 - **GOHAP:** change in pooled GCC age-standardised prevalence from 2019 to 2021 against the −1.82% that a linear path to a 10% relative reduction by 2030 implies.
