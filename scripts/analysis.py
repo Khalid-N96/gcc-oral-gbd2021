@@ -101,12 +101,21 @@ def trend_panel(ax, meas, cause, legend=False):
     ax.set_title(cause, fontsize=9.5, loc="left")
     ax.set_xlim(1990, 2021)
 
-fig, ax = plt.subplots(figsize=(7.5, 4.6), dpi=300)
-trend_panel(ax, "Prevalence", "Oral disorders")
-ax.set_ylabel("Age-standardised prevalence per 100 000")
-ax.set_title("Age-standardised prevalence of oral disorders, 1990–2021", loc="left", fontsize=10.5)
-ax.legend(frameon=False, ncol=2, fontsize=8, loc="lower left")
-fig.tight_layout(); fig.savefig(OUT + "Fig1_ASPR_trend_oral_disorders.png"); plt.close(fig)
+MK = dict(zip(GCC, ["o", "s", "^", "D", "v", "P"]))
+fig, ax = plt.subplots(figsize=(5.4, 3.6))
+for loc in LOCS:
+    s = d1[(d1.measure == "Prevalence") & (d1.cause == "Oral disorders") & (d1.location == loc) & (d1.sex == "Both")
+           & (d1.metric == "Rate") & (d1.age == "Age-standardized")].sort_values("year")
+    if loc in GCC:
+        ax.plot(s.year, s.val, "-", color=COL[loc], lw=1.8, marker=MK[loc], markevery=5, ms=4, label=loc)
+    else:
+        ax.plot(s.year, s.val, "--", color=COL[loc], lw=1.5, label=loc)
+ax.grid(False); ax.set_xlim(1989.5, 2021.5); ax.margins(y=0.04)
+ax.set_ylabel("Age-standardised prevalence\nper 100 000", fontsize=9); ax.set_xlabel("Year", fontsize=9)
+ax.tick_params(labelsize=7)
+ax.set_title("Prevalence stayed above the global level in all six GCC countries", loc="left", fontsize=9)
+ax.legend(frameon=False, fontsize=8, loc="center left", bbox_to_anchor=(1.01, 0.5))  # outside the plot
+fig.savefig(OUT + "Fig1_ASPR_trend_oral_disorders.png", dpi=400, bbox_inches="tight"); plt.close(fig)
 
 fig, axs = plt.subplots(2, 3, figsize=(10, 6.2), dpi=300)
 for ax, c in zip(axs.flat, CAUSES):

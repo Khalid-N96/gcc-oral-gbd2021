@@ -1,9 +1,8 @@
 """Task 4 part 2: standard weights, Das Gupta decomposition, GCC pooled ASR, GOHAP.
-Inputs: 02_clean D1, D2, D3. Weights are recovered from GBD's own age-standardised rates
-(least squares, non-negative) and validated by reproducing GBD ASRs.
+Inputs: 02_clean D1, D2, D3. Pooled rates use the published GBD 2021 world population age
+standard; the weights are checked by reproducing GBD's own age-standardised rates.
 """
 import numpy as np, pandas as pd
-from scipy.optimize import nnls
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -23,18 +22,21 @@ cnt = d2.pivot_table(index=["measure", "cause", "location", "year"], columns="ag
 asr = d1[(d1.sex == "Both") & (d1.metric == "Rate") & (d1.age == "Age-standardized")] \
     .set_index(["measure", "cause", "location", "year"]).val
 
-# ---------- 1. Recover standard-population weights ----------
+# ---------- 1. GBD 2021 world population age standard (published, percent) ----------
+# Under-5 is the sum of the six GBD under-5 groups (early neonatal ... 2-4 years).
+U5 = [0.039623, 0.117777, 0.864776, 1.01009, 2.01613, 5.9934]
+STD = [sum(U5), 9.65824, 8.99361, 8.28913, 7.80122, 7.59144, 7.32171, 6.82805, 6.14735, 5.51133,
+       4.91312, 4.34586, 3.68223, 2.98509, 2.26526, 1.59758, 1.09729, 0.604519, 0.246663, 0.078509]
+w = np.array(STD) / 100
+W = pd.Series(w, index=AGES, name="weight")
 X, y, keys = [], [], []
 for (m, c, l, yr), row in cnt.iterrows():
-    rate = row.values / pop.loc[(l, yr)].values * 1e5
-    X.append(rate); y.append(asr.loc[(m, c, l, yr)]); keys.append((m, c, l, yr))
+    X.append(row.values / pop.loc[(l, yr)].values * 1e5); y.append(asr.loc[(m, c, l, yr)]); keys.append((m, c, l, yr))
 X, y = np.array(X), np.array(y)
-w, _ = nnls(X, y)
 fit = X @ w
 relerr = np.abs(fit / y - 1)
-W = pd.Series(w, index=AGES, name="weight")
 val = pd.DataFrame(keys, columns=["measure", "cause", "location", "year"]).assign(gbd_asr=y, recomputed=fit, rel_error_pct=100 * relerr)
-print("weights sum", W.sum().round(4), "| median rel err %", np.median(relerr) * 100, "| 95th pct", np.percentile(relerr, 95) * 100, "| max", relerr.max() * 100)
+print("weights sum", W.sum().round(6), "| median rel err %", np.median(relerr) * 100, "| max", relerr.max() * 100)
 print(val.groupby("cause").rel_error_pct.max().round(3))
 
 # ---------- 2. GCC pooled ASR + GOHAP ----------
@@ -85,7 +87,7 @@ dec = pd.DataFrame(dec)
 print(dec[(dec.measure == "Prevalence")][["cause", "location", "total_change", "pct_population", "pct_ageing", "pct_epidemiological"]].round(1).to_string(index=False))
 
 # ---------- Save ----------
-W.to_csv(OUT + "S5_recovered_standard_weights.csv")
+W.to_csv(OUT + "S5_standard_weights.csv")
 val.to_csv(OUT + "S6_weight_validation.csv", index=False)
 gw.reset_index().to_csv(OUT + "T4_GCC_pooled_GOHAP.csv", index=False)
 dec.to_csv(OUT + "T5_decomposition_1990_2021.csv", index=False)
